@@ -1,0 +1,10 @@
+# Install on the GPU host.  torch wheels on Linux already depend on triton, but declare it
+# explicitly so the kernel source is compiled against a compatible version.
+torch>=2.4
+triton>=3.0; sys_platform != "win32"
+pytest>=8
+matplotlib>=3.8
+
+# Windows note: there is no official triton wheel.  For local, non-CUDA validation:
+#   pip install triton-windows==3.5.1.post24
+# then `TRITON_INTERPRET=1 pytest` runs the real kernels on CPU through the interpreter.

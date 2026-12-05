@@ -1,0 +1,51 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cpu-interpreter:
+    name: CPU Triton interpreter
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install (CPU torch, real Triton wheel)
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch==2.9.1
+          pip install "triton==3.5.1" "pytest>=8" "matplotlib>=3.8"
+          pip check
+
+      - name: Tests — actual @triton.jit kernels, no CUDA device
+        env:
+          TRITON_INTERPRET: "1"
+        run: python -m pytest -q tests
+
+      - name: Benchmark case matrix + byte model
+        run: python benchmarks/bench.py --dry-run
+
+      - name: Plots regenerate from committed CSVs
+        env:
+          MPLBACKEND: Agg
+        run: python benchmarks/roofline.py
+
+      - name: Byte-compile every module
+        run: python -m compileall -q kernels tests benchmarks
