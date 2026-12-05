@@ -183,8 +183,12 @@ the 16-bit store is expected, not a regression. Stores are 128-bit when the kern
 the whole row in one statement (interleaved) and 64-bit when it writes the two halves
 separately (split-half).
 
-Figures: `plots/static_occupancy.png`. The roofline model is in
-`plots/roofline_model.png`; it is explicitly annotated **no measured points**.
+| Roofline (model only, no measured points) | ptxas registers / occupancy |
+|---|---|
+| ![Roofline model for RMSNorm, RoPE and fused RMSNorm -> RoPE on A100, H100 and RTX 4090](plots/roofline_model.png) | ![Registers and occupancy from ptxas for A100, H100 and RTX 4090](plots/static_occupancy.png) |
+
+Both figures are generated from committed data by `python benchmarks/roofline.py`. The
+roofline never shows a measured point unless a `bench_<GPU>.csv` exists.
 
 **Analytic** arithmetic intensity, bf16 (derivation in `ANALYSIS.md`):
 
